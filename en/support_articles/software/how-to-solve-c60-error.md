@@ -1,52 +1,55 @@
-
 # How to solve C60 error?
 
-C60: Linear speed exeed limit in ServoJ mode.
+C60: Linear speed exceeds limit in ServoJ mode.
+
+Product: xArm series, UF850, Lite6
 
 Firmware: V2.3.0+
 
 UFactory Studio: V2.3.0+
 
+For safety reasons, a TCP speed limit is applied even for joint motion in ServoJ mode:
 
+| Robot Model | Base Speed |
+| --- | --- |
+| xArm series / UF850 | 1000mm/s |
+| Lite6 | 500mm/s |
 
-For safety reasons, we give a TCP speed limit under ServoJ mode even for joint motion, the limit is 1200mm/s for xArm series and UF850, and 500mm/s for Lite6.
+Actual speed limit = speed factor (default 1.2) × base speed, i.e. **1200mm/s** by default for the xArm series / UF850 and **600mm/s** by default for Lite6.
 
+When the arm works at extended reach, the TCP speed can easily exceed the threshold, which triggers the C60 error.
 
+## Solution
 
-When the arm works at extended reach, the TCP speed can easily exceed the threshold. Therefore, we increase this threshold and provide a parameter to set the limit by themselves, please modify it carefully after safety evaluation.
+1. Check the current motion path and speed settings. Try to reduce the motion speed, or avoid moving at high speed when the arm is at extended reach.
+2. If a higher speed limit is really required for your application, adjust the speed factor via `set_linear_spd_limit_factor` and call `save_conf` to save the setting.
 
+> **Note**
+>
+> Increasing the speed factor will increase the actual running speed of the robot and may bring safety risks. Please modify it carefully after a safety evaluation.
 
-
-* set\_linear\_spd\_limit\_factor
-* get\_linear\_spd\_limit\_factor
-
-1. factor\*1000 = TCP speed limit, the default value is 1.2.
-2. 1.2\*1000=1200mm/s for xArm/UF850,  1.2\*500=600mm/s for Lite6
-3. call save\_conf() to save this config after calling set\_linear\_spd\_limit\_factor.
-
-
+### Example Code
 
 ```python
-def set_linear_spd_limit_factor(self, factor):
-Set linear speed limit factor (default is 1.2)
-Note:
-    1. only available if firmware_version >= 2.3.0
-    2. only available in mode 1
+import time
+from xarm.wrapper import XArmAPI
 
-:param factor: speed limit factor
-:return: code
-    code: See the API Code Documentation for details.
+arm = XArmAPI('192.168.1.xxx')  # controller IP
 
+arm.set_mode(1)
+arm.set_state(0)
+time.sleep(0.5)
 
-def get_linear_spd_limit_factor(self):
-Get linear speed limit factor
-Note:
-    Only available if firmware_version >= 2.3.0
+# Set the speed factor, e.g. to 1.5 (default is 1.2)
+code = arm.set_linear_spd_limit_factor(1.5)
+print(code)
 
-:return: tuple((code, factor)), only when code is 0, the returned result is correct.
-    code: See the API Code Documentation for details.
-    factor: linear speed limit factor
+# Save the setting
+arm.save_conf()
+
+# Get the current speed factor
+code, factor = arm.get_linear_spd_limit_factor()
+print(code, factor)
 ```
 
-
-
+For full parameter and return value descriptions, see [xArm-Python-SDK](https://github.com/xArm-Developer/xArm-Python-SDK/blob/master/doc/api/xarm_api.md).

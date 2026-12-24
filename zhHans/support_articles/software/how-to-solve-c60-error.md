@@ -1,47 +1,55 @@
-
 # 如何解决C60错误
 
 C60：关节伺服模式线速度超出限制
+
+适用产品：xArm 系列、UF850、Lite6
 
 适用固件版本：V2.3.0+
 
 适用studio版本：V2.3.0+
 
-出于安全考虑，即使是关节运动，我们也会在伺服模式下设置TCP速度限制。对于xArm系列和UF850，限制速度为1200mm/s，对于lite6，限制速度为500mm/s
+出于安全考虑，即使在 ServoJ 模式下进行关节运动，我们也会对 TCP 速度设置限制：
 
-当手臂伸展工作时，TCP速度极易超过阈值。因此，我们提高了阈值并提供了一个可自行设置限制的参数，请在安全评估后谨慎修改。
+| 机械臂型号 | 基准速度 |
+| --- | --- |
+| xArm 系列 / UF850 | 1000mm/s |
+| Lite6 | 500mm/s |
 
-* set_linear_spd_limit_factor
+实际速度限制 = 速度倍数（默认 1.2）× 基准速度，即 xArm 系列 / UF850 默认为 **1200mm/s**，Lite6 默认为 **600mm/s**。
 
-* get_linear_spd_limit_factor
+当手臂伸展工作时，TCP 速度极易超过阈值，从而触发 C60 错误。
 
-1- factor(倍数)* 1000 =TCP 速度限制值，默认倍数是1.2
+## 解决方法
 
-2-__xArm系列/UF850:__  1.2* 1000 =1200mm/s ；__Lite6:__ 1.2*500 =600mm/s
+1. 检查当前的运动轨迹与速度设置，尝试降低运动速度，或避免手臂在大伸展状态下高速运动。
+2. 若确认应用场景确实需要更高的速度上限，可通过 `set_linear_spd_limit_factor` 调整速度倍数，并调用 `save_conf` 保存设置。
 
-3-在调用函数set_linear_spd_limit_factor之后，再调用save_conf来保存该设置。
+> **注意**
+> 
+> 调高速度倍数会增加机械臂的实际运行速度，可能带来安全风险，请在完成安全评估后谨慎修改。
 
-
+### 示例代码
 
 ```python
-def set_linear_spd_limit_factor(self, factor):
-Set linear speed limit factor (default is 1.2)
-Note:
-    1. only available if firmware_version >= 2.3.0
-    2. only available in mode 1
+import time
+from xarm.wrapper import XArmAPI
 
-:param factor: speed limit factor
-:return: code
-    code: See the API Code Documentation for details.
+arm = XArmAPI('192.168.1.xxx')  # 控制器IP
 
+arm.set_mode(1)
+arm.set_state(0)
+time.sleep(0.5)
 
-def get_linear_spd_limit_factor(self):
-Get linear speed limit factor
-Note:
-    Only available if firmware_version >= 2.3.0
+# 设置速度倍数，例如改为 1.5，默认值为 1.2
+code = arm.set_linear_spd_limit_factor(1.5)
+print(code)
 
-:return: tuple((code, factor)), only when code is 0, the returned result is correct.
-    code: See the API Code Documentation for details.
-    factor: linear speed limit factor
+# 保存设置
+arm.save_conf()
+
+# 查看当前速度倍数
+code, factor = arm.get_linear_spd_limit_factor()
+print(code, factor)
 ```
 
+完整的参数与返回值说明见 [xArm-Python-SDK](https://github.com/xArm-Developer/xArm-Python-SDK/blob/master/doc/api/xarm_api.md)。

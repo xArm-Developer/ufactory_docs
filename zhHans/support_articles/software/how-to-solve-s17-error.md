@@ -13,9 +13,21 @@ S17：单圈编码器错误
 
 ## 状态码=16
 
-### 手臂型号：Lite6、1303及以下版本
+### 选择解决方案
+请先确认产品型号和关节固件版本，再按下表选择解决方案。
 
-错误码：S17，关节ID：*（1~7），状态码：16，**（仅Lite6型号需关注）关节固件版本 < 4.0.18**
+| 机械臂型号                | 关节固件 | 解决方案 |
+| ----------------------- | -------- | -------- |
+| xArm 1303 或以下版本        | 无需确认 | 方案一   |
+| xArm 1304 或 Lite6               | < 4.0.18 | 方案一   |
+| xArm 1304 或 Lite6             | ≥ 4.0.18 | 方案二   |
+| xArm 1305 或 UF850 | 无需确认 | 方案二   |
+
+[如何查看关节固件？ | UFactory Docs](https://docs.supportarticle.ufactory.cc/zhHans/support_articles/hardware/how-to-update-the-joint-firmware.html)
+
+### 方案一
+
+错误码：S17，关节ID：*（1~7），状态码：16
 
 1. 按下急停，然后松开
 
@@ -25,20 +37,15 @@ S17：单圈编码器错误
 
 4. 松开急停，尝试再次使能机械臂
 
-### 手臂型号：UF850、Lite6、1304及以上版本
+### 方案二
 
-错误码：S17，关节ID：*（1~7），状态码：16，**（仅Lite6、xArm1304型号需关注）关节固件版本 ≥ 4.0.18**
+错误码：S17，关节ID：*（1~7），状态码：16
 
 1. 按下急停，然后松开
 2. 下载并运行[xarm-tool-gui](https://update.ufactory.cc/jointServo/xarm-tool-gui-2.19.8.zip)，输入控制器IP，点击连接
-
-3. **（仅Lite6、xArm1304需关注，其他型号跳过此步）** 查看关节固件版本是否 ≥ 4.0.18
-   - 若关节固件版本 < 4.0.14，请联系UFACTORY 技术支持，进行更新；
    
-   - 若4.0.18 ≥ 关节固件版本≥ 4.0.14，则按照文档更新关节固件 [如何查看/更新关节固件？ | UFactory Docs](https://docs.supportarticle.ufactory.cc/zhHans/support_articles/hardware/how-to-update-the-joint-firmware.html)
-   
-4. 切换到调试工具，选择报错的关节ID，点击清除单圈状态码16
+3. 切换到调试工具，选择报错的关节ID，点击清除单圈状态码16
 
-5. 按下急停，等5秒松开急停，尝试再次使能机械臂
+4. 按下急停，等5秒松开急停，尝试再次使能机械臂
 
 ![](../assets/S17.png)
